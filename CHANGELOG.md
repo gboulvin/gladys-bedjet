@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+
 ### Added
 
 - BedJet device (power, mode, target temperature, fan speed, air temperature, time left), controlled locally over Bluetooth through a link abstraction.
@@ -24,4 +26,5 @@ the notes of the version's GitHub Release.
 
 - The demo devices, weather driver, widget and scene entries of the template.
 
-[Unreleased]: https://github.com/gboulvin/gladys-bedjet/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-bedjet/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-bedjet/releases/tag/v1.1.0
