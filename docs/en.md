@@ -4,17 +4,28 @@ BedJet bed climate control: heating, cooling, fan, programs
 
 ## Installation
 
-1. In Gladys, open **Integrations**, then the external integrations store.
-2. Search for **BedJet** and click **Install**.
-3. Wait for the container to start: the integration shows up in the list.
+In Gladys, open **Integrations**, then the external integrations store, search for **BedJet** and click **Install**. Wait for the container to start.
 
 ## Configuration
 
-Open the **Configuration** tab of the integration and fill in the requested fields. Each field is explained on the screen. Save: the integration connects and shows its status.
+Close the BedJet app (the device accepts one Bluetooth connection at a time), then open the **Configuration** tab and fill in:
 
-## Usage
+- **Bluetooth address** of your BedJet (e.g. `AA:BB:CC:DD:EE:FF`): the device appears once it is set;
+- **Refresh interval** in seconds (one minute minimum).
 
-The devices found by the integration show up in Gladys. You can add them to your dashboards and use them in your scenes.
+## Devices
+
+The **BedJet** device exposes: power, mode (cool, heat, dry), target temperature (19–43 °C), fan speed (5–100 %), air temperature and time left. Turbo and extended heat are available from scenes and the widget.
+
+## Scenes and dashboards
+
+- **Triggers**: _BedJet mode changed_ (only for changes made outside Gladys: remote, button, app) and _BedJet unreachable_.
+- **Actions**: _Set the BedJet mode_ (with optional temperature, fan speed and duration), _Run a BedJet memory_ (M1 to M3) and _Read the BedJet_.
+- **Widget** _BedJet_: air and target temperature, current mode, heat / cool / turbo / off buttons.
+
+## Limits
+
+Control is local, over Bluetooth, with no cloud. The Gladys container must be able to reach a Bluetooth adapter: without one, the integration reports the BedJet as unreachable. The Bluetooth commands follow the BedJet protocol and still need validation on real hardware.
 
 ## Help
 

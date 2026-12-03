@@ -4,175 +4,503 @@
   "name": "BedJet",
   "description": {
     "en": "BedJet bed climate control: heating, cooling, fan, programs",
-    "fr": "Intégration BedJet pour Gladys Assistant.",
-    "de": "BedJet-Integration für Gladys Assistant.",
-    "es": "Integración de BedJet para Gladys Assistant."
+    "fr": "Climatisation de lit BedJet : chaud, froid, ventilation, programmes",
+    "de": "BedJet-Bettklima: Heizen, Kühlen, Lüfter und Programme steuern",
+    "es": "Climatización de cama BedJet: calor, frío, ventilador y programas"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-bedjet:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-bedjet/main/cover.png",
   "categories": ["climate"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "The BedJet is controlled over Bluetooth, locally. Close the BedJet app first: the device accepts one Bluetooth connection at a time.",
+        "fr": "Le BedJet se pilote en Bluetooth, en local. Fermez d'abord l'appli BedJet : l'appareil n'accepte qu'une connexion Bluetooth à la fois.",
+        "de": "Das BedJet wird lokal über Bluetooth gesteuert. Schließen Sie zuerst die BedJet-App: Das Gerät akzeptiert nur eine Bluetooth-Verbindung.",
+        "es": "El BedJet se controla localmente por Bluetooth. Cierre antes la app BedJet: el aparato admite una sola conexión Bluetooth a la vez."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/natekspencer/ha-bedjet",
+          "label": {
+            "en": "Home Assistant BedJet integration",
+            "fr": "Intégration BedJet de Home Assistant",
+            "de": "BedJet-Integration für Home Assistant",
+            "es": "Integración BedJet de Home Assistant"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "address",
+      "type": "string",
+      "label": {
+        "en": "Bluetooth address",
+        "fr": "Adresse Bluetooth",
+        "de": "Bluetooth-Adresse",
+        "es": "Dirección Bluetooth"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "Address of your BedJet, e.g. AA:BB:CC:DD:EE:FF. The device appears once it is set.",
+        "fr": "Adresse de votre BedJet, ex. AA:BB:CC:DD:EE:FF. L'appareil apparaît une fois renseignée.",
+        "de": "Adresse Ihres BedJet, z. B. AA:BB:CC:DD:EE:FF. Das Gerät erscheint nach der Eingabe.",
+        "es": "Dirección de su BedJet, p. ej. AA:BB:CC:DD:EE:FF. El aparato aparece al indicarla."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "placeholder": {
+        "en": "e.g. AA:BB:CC:DD:EE:FF",
+        "fr": "ex. AA:BB:CC:DD:EE:FF",
+        "de": "z. B. AA:BB:CC:DD:EE:FF",
+        "es": "p. ej. AA:BB:CC:DD:EE:FF"
+      },
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the BedJet is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture du BedJet, en secondes (une minute minimum).",
+        "de": "Wie oft das BedJet gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura del BedJet, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
     }
   ],
-  "actions": [
-    {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
-    }
-  ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "mode_changed",
+      "label": {
+        "en": "BedJet mode changed",
+        "fr": "Mode du BedJet changé",
+        "de": "BedJet-Modus geändert",
+        "es": "Modo del BedJet cambiado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The BedJet changed mode outside of Gladys (remote, button, app).",
+        "fr": "Le BedJet a changé de mode hors de Gladys (télécommande, bouton, appli).",
+        "de": "Das BedJet hat den Modus außerhalb von Gladys gewechselt.",
+        "es": "El BedJet cambió de modo fuera de Gladys (mando, botón, app)."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "BedJet",
+            "fr": "BedJet",
+            "de": "BedJet",
+            "es": "BedJet"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "mode",
+          "type": "select",
+          "label": {
+            "en": "New mode",
+            "fr": "Nouveau mode",
+            "de": "Neuer Modus",
+            "es": "Nuevo modo"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Arrêt",
+                "de": "Aus",
+                "es": "Apagado"
+              }
+            },
+            {
+              "value": "heat",
+              "label": {
+                "en": "Heat",
+                "fr": "Chaud",
+                "de": "Heizen",
+                "es": "Calor"
+              }
+            },
+            {
+              "value": "cool",
+              "label": {
+                "en": "Cool",
+                "fr": "Froid",
+                "de": "Kühlen",
+                "es": "Frío"
+              }
+            },
+            {
+              "value": "dry",
+              "label": {
+                "en": "Dry",
+                "fr": "Sec",
+                "de": "Trocknen",
+                "es": "Seco"
+              }
+            },
+            {
+              "value": "turbo",
+              "label": {
+                "en": "Turbo",
+                "fr": "Turbo",
+                "de": "Turbo",
+                "es": "Turbo"
+              }
+            },
+            {
+              "value": "extended_heat",
+              "label": {
+                "en": "Extended heat",
+                "fr": "Chaleur prolongée",
+                "de": "Verlängerte Wärme",
+                "es": "Calor prolongado"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "mode",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New mode",
+            "fr": "Nouveau mode",
+            "de": "Neuer Modus",
+            "es": "Nuevo modo"
+          }
+        },
+        {
+          "key": "target_temperature",
+          "type": "number",
+          "label": {
+            "en": "Target temperature",
+            "fr": "Température cible",
+            "de": "Zieltemperatur",
+            "es": "Temperatura objetivo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "connection_lost",
+      "label": {
+        "en": "BedJet unreachable",
+        "fr": "BedJet injoignable",
+        "de": "BedJet nicht erreichbar",
+        "es": "BedJet inaccesible"
+      },
+      "description": {
+        "en": "The BedJet can no longer be reached over Bluetooth.",
+        "fr": "Le BedJet n'est plus joignable en Bluetooth.",
+        "de": "Das BedJet ist über Bluetooth nicht mehr erreichbar.",
+        "es": "Ya no se puede acceder al BedJet por Bluetooth."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "BedJet",
+            "fr": "BedJet",
+            "de": "BedJet",
+            "es": "BedJet"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "set_mode",
+      "label": {
+        "en": "Set the BedJet mode",
+        "fr": "Régler le mode du BedJet",
+        "de": "BedJet-Modus einstellen",
+        "es": "Ajustar el modo del BedJet"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Start a mode, with optional temperature, fan speed and duration.",
+        "fr": "Lance un mode, avec température, ventilation et durée facultatives.",
+        "de": "Startet einen Modus, optional mit Temperatur, Lüfter und Dauer.",
+        "es": "Inicia un modo, con temperatura, ventilador y duración opcionales."
       },
       "timeout_seconds": 15,
       "fields": [
         {
-          "key": "device",
+          "key": "mode",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Arrêt",
+                "de": "Aus",
+                "es": "Apagado"
+              }
+            },
+            {
+              "value": "heat",
+              "label": {
+                "en": "Heat",
+                "fr": "Chaud",
+                "de": "Heizen",
+                "es": "Calor"
+              }
+            },
+            {
+              "value": "cool",
+              "label": {
+                "en": "Cool",
+                "fr": "Froid",
+                "de": "Kühlen",
+                "es": "Frío"
+              }
+            },
+            {
+              "value": "dry",
+              "label": {
+                "en": "Dry",
+                "fr": "Sec",
+                "de": "Trocknen",
+                "es": "Seco"
+              }
+            },
+            {
+              "value": "turbo",
+              "label": {
+                "en": "Turbo",
+                "fr": "Turbo",
+                "de": "Turbo",
+                "es": "Turbo"
+              }
+            },
+            {
+              "value": "extended_heat",
+              "label": {
+                "en": "Extended heat",
+                "fr": "Chaleur prolongée",
+                "de": "Verlängerte Wärme",
+                "es": "Calor prolongado"
+              }
+            }
+          ]
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Temperature (°C)",
+            "fr": "Température (°C)",
+            "de": "Temperatur (°C)",
+            "es": "Temperatura (°C)"
+          },
+          "min": 19,
+          "max": 43
+        },
+        {
+          "key": "fan",
+          "type": "number",
+          "label": {
+            "en": "Fan speed (%)",
+            "fr": "Ventilation (%)",
+            "de": "Lüfter (%)",
+            "es": "Ventilador (%)"
+          },
+          "min": 5,
+          "max": 100
+        },
+        {
+          "key": "duration",
+          "type": "number",
+          "label": {
+            "en": "Duration (min)",
+            "fr": "Durée (min)",
+            "de": "Dauer (Min.)",
+            "es": "Duración (min)"
+          },
+          "min": 1,
+          "max": 600
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "mode",
+          "type": "string",
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "run_preset",
+      "label": {
+        "en": "Run a BedJet memory",
+        "fr": "Lancer une mémoire du BedJet",
+        "de": "BedJet-Speicher starten",
+        "es": "Lanzar una memoria del BedJet"
+      },
+      "description": {
+        "en": "Run one of the three memory presets saved on the BedJet.",
+        "fr": "Lance l'une des trois mémoires enregistrées sur le BedJet.",
+        "de": "Startet eines der drei im BedJet gespeicherten Programme.",
+        "es": "Lanza una de las tres memorias guardadas en el BedJet."
+      },
+      "timeout_seconds": 15,
+      "fields": [
+        {
+          "key": "preset",
+          "type": "select",
+          "label": {
+            "en": "Memory",
+            "fr": "Mémoire",
+            "de": "Speicher",
+            "es": "Memoria"
+          },
+          "required": true,
+          "options": [
+            {
+              "value": "m1",
+              "label": {
+                "en": "Memory 1",
+                "fr": "Mémoire 1",
+                "de": "Speicher 1",
+                "es": "Memoria 1"
+              }
+            },
+            {
+              "value": "m2",
+              "label": {
+                "en": "Memory 2",
+                "fr": "Mémoire 2",
+                "de": "Speicher 2",
+                "es": "Memoria 2"
+              }
+            },
+            {
+              "value": "m3",
+              "label": {
+                "en": "Memory 3",
+                "fr": "Mémoire 3",
+                "de": "Speicher 3",
+                "es": "Memoria 3"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "mode",
+          "type": "string",
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_status",
+      "label": {
+        "en": "Read the BedJet",
+        "fr": "Lire le BedJet",
+        "de": "BedJet auslesen",
+        "es": "Leer el BedJet"
+      },
+      "description": {
+        "en": "Read the BedJet now and return its mode, air temperature and time left.",
+        "fr": "Lit le BedJet maintenant : mode, température de l'air et temps restant.",
+        "de": "Liest das BedJet jetzt: Modus, Lufttemperatur und Restzeit.",
+        "es": "Lee el BedJet ahora: modo, temperatura del aire y tiempo restante."
+      },
+      "timeout_seconds": 15,
+      "outputs": [
+        {
+          "key": "mode",
+          "type": "string",
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          }
+        },
+        {
+          "key": "air_temperature",
+          "type": "number",
+          "label": {
+            "en": "Air temperature",
+            "fr": "Température de l'air",
+            "de": "Lufttemperatur",
+            "es": "Temperatura del aire"
+          }
+        },
+        {
+          "key": "minutes_left",
+          "type": "number",
+          "label": {
+            "en": "Minutes left",
+            "fr": "Minutes restantes",
+            "de": "Restminuten",
+            "es": "Minutos restantes"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "bedjet_status",
+      "label": {
+        "en": "BedJet",
+        "fr": "BedJet",
+        "de": "BedJet",
+        "es": "BedJet"
       },
-      "icon": "activity",
+      "description": {
+        "en": "Air and target temperature, current mode, and heat, cool, turbo and off shortcuts.",
+        "fr": "Température de l'air et cible, mode actuel, raccourcis chaud, froid, turbo et arrêt.",
+        "de": "Luft- und Zieltemperatur, aktueller Modus, Kurzbefehle Heizen, Kühlen, Turbo, Aus.",
+        "es": "Temperatura del aire y objetivo, modo actual, atajos calor, frío, turbo y apagado."
+      },
+      "icon": "wind",
       "action_timeout_seconds": 15
     }
   ]
